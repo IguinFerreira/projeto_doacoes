@@ -1,54 +1,53 @@
-# Projeto Doações de Alimentos
+API de Doações -- PHP + MVC + JWT
 
-Este projeto foi desenvolvido como trabalho acadêmico com o objetivo de aplicar o padrão de arquitetura MVC (Model-View-Controller) em conjunto com os padrões DAO (Data Access Object) e Service.  
-O sistema permite gerenciar doadores, doações e instituições de forma prática e organizada.
+Esta API permite realizar login, autenticação com token JWT e CRUD de
+Doadores, Instituições e Doações.
 
-------------------------------------------------------------
+Estrutura do Projeto
 
-## Tecnologias utilizadas
-- PHP
-- MySQL (via XAMPP)
-- HTML / CSS
-- Padrões de Projeto: MVC, DAO, Service
-- Apache (servidor local do XAMPP)
+api/ - controller/ (recebe requisições) - service/ (regras de negócio) -
+dao/ (acesso ao banco) - generic/ (router, jwt, conexão, respostas) -
+index.php (rota principal) - config.php (configurações do banco)
 
-------------------------------------------------------------
+Autenticação JWT
 
-## Estrutura do projeto
-```
-projeto_doacoes/
- ┣ controller/         Controllers (DoacaoController, DoadorController, InstituicaoController)
- ┣ dao/                DAOs responsáveis pelo acesso ao banco
- ┣ generic/            Autoload, conexão e classes utilitárias
- ┣ service/            Services com regras de negócio
- ┣ views/ (ou public/) Views (formulários e listas)
- ┣ css/                Estilos da aplicação
- ┣ index.php           Front Controller (entrada principal)
- ┗ .htaccess           Regras para URLs amigáveis
- 
-```
+O login recebe usuário e senha, valida no banco e devolve um token JWT
+válido por 1 hora. O token deve ser enviado em todas as rotas protegidas
+pelo header:
 
-------------------------------------------------------------
+Authorization: Bearer SEU_TOKEN
 
-## Banco de Dados
-- Banco: doacoes_bd
-- Tabelas:
-  - doadores → cadastro dos doadores de alimentos
-  - instituicoes → cadastro das instituições beneficiadas
-  - doacoes → registro das doações feitas
+Exemplo de login
 
-O arquivo doacoes_bd.sql deve ser importado no phpMyAdmin para criar a estrutura do banco.
+POST /api/login Body: { "username": "admin", "senha": "123" }
 
-------------------------------------------------------------
+Endpoints da API
 
-## Funcionalidades
-- CRUD completo de Doadores, Doações e Instituições
-- Interface responsiva com HTML + CSS
-- Dashboard inicial com cards de navegação
-- URLs amigáveis com .htaccess
-- Separação de responsabilidades com MVC, DAO e Service
+Login: POST /api/login
 
-------------------------------------------------------------
+Doadores: GET /api/doador POST /api/doador PUT /api/doador DELETE
+/api/doador?id=1
 
-## Autor
-- Igor Alexandrino Fereira - 5158097
+Instituições: GET /api/instituicao POST /api/instituicao PUT
+/api/instituicao DELETE /api/instituicao?id=1
+
+Doações: POST /api/doacao DELETE /api/doacoes?id=1
+
+Exemplo de requisição com token
+
+POST /api/doador Headers: Authorization: Bearer SEU_TOKEN Content-Type:
+application/json
+
+Body: { "nome": "João", "telefone": "11999990000", "email":
+"joao@mail.com" }
+
+Fluxo da API
+
+1.  A rota é recebida pelo index.php.
+2.  Rotas.php identifica o controller correto.
+3.  O controller valida token, lê o JSON e chama o service.
+4.  O service aplica regras e chama o DAO.
+5.  O DAO faz a operação no banco.
+6.  O controller retorna JSON padronizado.
+
+SQL do Banco (coloque aqui o seu SQL)
